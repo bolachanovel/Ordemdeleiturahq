@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ordem de Leitura de HQs</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf6f2;--surface:#fff;--ink:#1c1613;--muted:#6a5d55;--line:#eadfd6;--accent:#ff6a1f;--accent2:#ff9a45;--on-accent:#1c1613;--red:#d44200;--shadow:0 6px 20px rgba(80,40,10,.08);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15110f;--surface:#221b17;--ink:#f6eee8;--muted:#b9aca2;--line:#3a2f28;--red:#ff8a4c;--shadow:0 6px 20px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15110f;--surface:#221b17;--ink:#f6eee8;--muted:#b9aca2;--line:#3a2f28;--red:#ff8a4c;--shadow:0 6px 20px rgba(0,0,0,.35);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Outfit",system-ui,sans-serif;line-height:1.5}
+a{color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);border-radius:0 0 22px 22px;box-shadow:var(--shadow);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 14px}
+.bar{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font:800 1.35rem "Outfit",sans-serif;letter-spacing:-.02em;text-decoration:none;line-height:1}
+#menuBtn{width:44px;height:44px;display:grid;place-content:center;gap:5px;background:rgba(255,255,255,.4);border:0;border-radius:14px;cursor:pointer;padding:0}
+#menuBtn span{display:block;width:20px;height:3px;background:var(--on-accent);border-radius:2px}
+#overlay{position:fixed;inset:0;background:rgba(20,10,5,.55);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;z-index:30}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(82vw,310px);background:var(--surface);color:var(--ink);border-radius:24px 0 0 24px;box-shadow:var(--shadow);z-index:40;transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility .25s;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 24px;display:flex;flex-direction:column;gap:4px}
+body.open #drawer{transform:none;visibility:visible}
+body.open #overlay{opacity:1;visibility:visible}
+#drawer .x{align-self:flex-end;font:700 .95rem "Outfit",sans-serif;background:var(--bg);border:0;border-radius:999px;color:var(--ink);padding:8px 16px;cursor:pointer;margin-bottom:10px}
+#drawer a{font:700 1.2rem "Outfit",sans-serif;text-decoration:none;padding:12px 14px;border-radius:14px}
+#drawer a[aria-current="page"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent)}
+.wrap{max-width:640px;margin:0 auto;padding:22px 16px 48px}
+.search{display:block;width:100%;font:600 1rem "Outfit",sans-serif;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:14px 20px;margin-bottom:22px;box-shadow:var(--shadow)}
+.search:focus{border-color:var(--accent)}
+h1,h2{font-family:"Outfit",sans-serif;font-weight:800;letter-spacing:-.03em;margin:0 0 8px}
+h1{font-size:clamp(2rem,9vw,2.9rem);line-height:1.05}
+h2{font-size:1.3rem;margin-top:26px}
+.lead{color:var(--muted);margin:0 0 16px;max-width:46ch}
+.grid{display:grid;gap:12px;padding:0;margin:0;list-style:none}
+.card{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.card b{display:block;font-size:1.1rem;font-weight:700}
+.card span,.card small{display:block;color:var(--muted);font-size:.9rem}
+.tag{display:inline-block;font:700 .88rem "Outfit",sans-serif;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);border:1px solid transparent;border-radius:999px;padding:6px 14px;margin:0 6px 8px 0;text-decoration:none;cursor:pointer}
+.tag.sem{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600}
+.back{display:inline-block;margin-bottom:12px;font-weight:700;color:var(--muted);text-decoration:none}
+.prog{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:12px 0 6px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .3s}
+.count{font-size:.9rem;color:var(--muted);margin:0 0 18px}
+ol.ordem{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+ol.ordem li{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);transition:background .2s}
+ol.ordem label{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:14px 16px;cursor:pointer;align-items:start}
+.n{font:800 1.5rem "Outfit",sans-serif;line-height:1.1;color:var(--red);min-width:1.6ch;text-align:center}
+.t{font-weight:700}
+.y,.d{color:var(--muted);font-weight:400;font-size:.92rem}
+.d{grid-column:2;margin:0}
+ol.ordem input{position:absolute;opacity:0;pointer-events:none}
+ol.ordem li:has(input:checked){background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);border-color:transparent}
+ol.ordem li:has(input:checked) :is(.d,.y,.n){color:var(--on-accent)}
+ol.ordem li:has(input:checked) .t::after{content:" ✓ lido";font-size:.85rem}
+ol.ordem li:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+footer{max-width:640px;margin:0 auto;padding:0 16px 32px;color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){#drawer,#overlay,.card,.prog i,ol.ordem li{transition:none}.card:hover{transform:none}}
+.capa{position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:12px;background:linear-gradient(160deg,hsl(var(--h) 72% 52%),hsl(calc(var(--h) + 45) 60% 28%));display:grid;place-items:center}
+.capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.capa .ini{font:800 2.2rem "Outfit",sans-serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.capa.th{width:56px;border-radius:8px;grid-row:span 2}
+.capa.th .ini{font-size:1.1rem}
+.th .n{position:absolute;top:3px;left:3px;z-index:1;font:800 .75rem "Outfit",sans-serif;line-height:1.4;background:var(--ink);color:var(--bg);border-radius:6px;min-width:1.5rem;padding:0 5px;text-align:center}
+ol.ordem li:has(input:checked) .th .n{color:var(--bg)}
+ol.ordem label{grid-template-columns:56px 1fr;gap:4px 14px}
+.grid.capas{grid-template-columns:repeat(2,1fr)}
+@media(min-width:520px){.grid.capas{grid-template-columns:repeat(3,1fr)}}
+.card.sc{padding:0;overflow:hidden}
+.card.sc .capa{border-radius:0}
+.ct{padding:10px 12px 12px}.ct b{font-size:1rem;line-height:1.25}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 10px}
+.rail .card{flex:0 0 150px;scroll-snap-align:start}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:1.8rem;font-weight:800;color:var(--red);line-height:1.1}
+.stat span{color:var(--muted);font-size:.9rem}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.pill{font:700 .85rem "Outfit",sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+.pill[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);border-color:transparent}
+ol.dobra li:has(input:checked){display:none}
+[hidden]{display:none!important}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.meta dt{font-weight:700;color:var(--muted)}.meta dd{margin:0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:8px}
+summary{font-weight:700;cursor:pointer}details p{color:var(--muted);margin:8px 0 0}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="#inicio">HQ na Ordem</a>
+  <button id="menuBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+</div></header>
+<div id="overlay"></div>
+<nav id="drawer" aria-label="Menu principal">
+  <button class="x" type="button" id="closeBtn">Fechar</button>
+  <a href="#inicio" data-p="inicio">Início</a>
+  <a href="#marvel" data-p="marvel">Marvel</a>
+  <a href="#dc" data-p="dc">DC</a>
+  <a href="#outros" data-p="outros">Mangá e outros</a>
+  <a href="#personagens" data-p="personagens">Personagens</a>
+  <a href="#contato" data-p="contato">Contato</a>
+</nav>
+<main class="wrap" id="main">
+  <input class="search" id="q" type="search" placeholder="Buscar personagem ou HQ" aria-label="Buscar personagem ou HQ" autocomplete="off">
+  <div id="view" aria-live="polite"></div>
+</main>
+<footer>As datas são do lançamento original; as edições brasileiras podem variar. Site de fãs, sem ligação com a Marvel ou a DC. Nomes e personagens pertencem aos seus donos.</footer>
+<script>
+/* PARA ADICIONAR UMA SAGA: copie um bloco abaixo, mude o id (sem espaços ou acentos),
+   o universo (marvel, dc ou outros), os personagens e os itens [título, ano, descrição].
+   Coloque top:true para ela aparecer em "Em destaque" na página inicial.
+   Cada item é [título, ano, descrição, tipo, capa]. Tipo: serie, mini ou unica (ou "").
+   Capa: suba a imagem no repositório (ex: pasta capas) e escreva o caminho, ex: "capas/ano-um.jpg". */
+const SAGAS=[
+ {id:"batman",nome:"Batman: o essencial",univ:"dc",top:true,chars:["Batman","Coringa","Jim Gordon"],itens:[
+  ["Batman: Ano Um","1987","A origem do Batman e o início da parceria com Jim Gordon.","serie"],
+  ["Asilo Arkham","1989","Batman entra no manicômio onde seus inimigos estão presos.","unica"],
+  ["A Piada Mortal","1988","A história mais famosa sobre a origem do Coringa.","unica"],
+  ["Batman: O Longo Dia das Bruxas","1996","Um assassino mata a cada feriado e Gotham vive a queda da máfia.","mini"],
+  ["Batman: Vitória Sombria","1999","Continuação direta de O Longo Dia das Bruxas.","mini"],
+  ["Batman: Silêncio","2002","Um mistério com quase todo o elenco de vilões de Batman.","serie"]]},
+ {id:"aranha",nome:"Homem-Aranha clássico",univ:"marvel",top:true,chars:["Homem-Aranha","Peter Parker","Kraven"],itens:[
+  ["Amazing Fantasy #15","1962","A primeira aparição de Peter Parker como Homem-Aranha."],
+  ["Homem-Aranha: Azul","2002","Peter relembra seus primeiros tempos e o amor por Gwen Stacy.","mini"],
+  ["A Última Caçada de Kraven","1987","Kraven enterra o Homem-Aranha vivo, em uma história sombria.","serie"],
+  ["Homem-Aranha: Vida e Morte","2000","Uma revisão moderna do começo, com um novo olhar sobre Peter."]]},
+ {id:"deathnote",nome:"Death Note",univ:"outros",top:true,chars:["Light Yagami","L"],itens:[
+  ["Volumes 1 a 4","2003–2004","Light Yagami encontra o caderno, e L entra na investigação."],
+  ["Volumes 5 a 8","2004–2005","O jogo de gato e rato entre os dois fica mais intenso."],
+  ["Volumes 9 a 12","2005–2006","A reta final da história e o desfecho do conflito."],
+  ["Volume 13: How to Read","2006","Guia com bastidores e informações extras sobre a obra."]]},
+ {id:"classicos",nome:"Clássicos independentes",univ:"outros",top:false,chars:["Rorschach","Dr. Manhattan","Morpheus"],itens:[
+  ["Maus","1980–1991","Memórias do pai do autor no Holocausto, contadas com animais."],
+  ["Watchmen","1986–1987","Super-heróis em um mundo à beira da guerra nuclear.","mini"],
+  ["Sandman: Prelúdios & Noturnos","1989","O primeiro arco da saga de Morpheus, o Senhor dos Sonhos."],
+  ["Saga: Volume 1","2012","Ficção científica e fantasia sobre um casal de lados inimigos.","serie"]]}
+];
+const CHINFO={"Batman":{prim:"Detective Comics #27 (1939)",criadores:"Bill Finger e Bob Kane"},"Superman":{prim:"Action Comics #1 (1938)",criadores:"Jerry Siegel e Joe Shuster"},"Homem-Aranha":{prim:"Amazing Fantasy #15 (1962)",criadores:"Stan Lee e Steve Ditko"},"Mulher-Maravilha":{prim:"All Star Comics #8 (1941)",criadores:"William Moulton Marston e H. G. Peter"}};
+const UNIV={marvel:"Marvel",dc:"DC",outros:"Mangá e outros"};
+const CH={
+marvel:"Homem-Aranha,Homem de Ferro,Capitão América,Thor,Hulk,Viúva Negra,Gavião Arqueiro,Pantera Negra,Doutor Estranho,Feiticeira Escarlate,Visão,Homem-Formiga,Vespa,Capitã Marvel,Falcão,Soldado Invernal,Máquina de Combate,Nick Fury,Wolverine,Ciclope,Jean Grey,Tempestade,Fera,Professor Xavier,Magneto,Vampira,Gambit,Noturno,Colossus,Kitty Pryde,Psylocke,Mística,Deadpool,Cable,Demolidor,Justiceiro,Elektra,Luke Cage,Punho de Ferro,Jessica Jones,Miles Morales,Kamala Khan,Mulher-Hulk,Cavaleiro da Lua,Motoqueiro Fantasma,Blade,Surfista Prateado,Sr. Fantástico,Mulher Invisível,Tocha Humana,Coisa,Namor,Senhor das Estrelas,Gamora,Drax,Rocket,Groot,Nebulosa,Mantis,Thanos,Caveira Vermelha,Loki,Ultron,Duende Verde,Venom,Carnificina,Doutor Destino,Galactus,Kingpin,Dormammu,Doutor Octopus,Kraven,Abutre,Electro,Mysterio,Homem-Areia,Lagarto,Rino,Hela,Apocalipse".split(","),
+dc:"Batman,Superman,Mulher-Maravilha,Flash,Lanterna Verde,Aquaman,Ciborgue,Caçador de Marte,Arqueiro Verde,Canário Negro,Gavião Negro,Mulher-Gavião,Átomo,Shazam,Supergirl,Batgirl,Asa Noturna,Capuz Vermelho,Tim Drake,Damian Wayne,Mulher-Gato,Alfred,Jim Gordon,Oráculo,Batwoman,Ravena,Estelar,Mutano,Superboy,Zatanna,John Constantine,Monstro do Pântano,Questão,Besouro Azul,Hal Jordan,John Stewart,Guy Gardner,Kyle Rayner,Barry Allen,Wally West,Jay Garrick,Morpheus,Rorschach,Dr. Manhattan,Coringa,Lex Luthor,Darkseid,Pinguim,Charada,Duas-Caras,Arlequina,Hera Venenosa,Bane,Espantalho,Ra’s al Ghul,Talia al Ghul,Senhor Frio,Exterminador,General Zod,Brainiac,Doomsday,Sinestro,Adão Negro,Mulher-Leopardo,Amanda Waller,Pistoleiro,Capitão Bumerangue,Flash Reverso".split(",")};
+const temSaga=n=>SAGAS.some(s=>s.chars.includes(n));
+const slug=n=>norm(n).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const link=n=>{const a=$("a","tag"+(temSaga(n)?"":" sem"),n);a.href="#p-"+slug(n);return a};
+function tags(u,box){CH[u].slice().sort((a,b)=>a.localeCompare(b,"pt")).forEach(n=>box.append(link(n)))}
+const todos=()=>[...CH.marvel,...CH.dc,...SAGAS.flatMap(x=>x.chars)];
+function pChar(n){
+  const u=CH.marvel.includes(n)?"marvel":CH.dc.includes(n)?"dc":(SAGAS.find(x=>x.chars.includes(n))||{}).univ;
+  const back=$("a","back","← Personagens");back.href="#personagens";
+  const l=SAGAS.filter(x=>x.chars.includes(n)),inf=CHINFO[n];
+  view.append(back,$("h1","",n),$("p","lead",u?UNIV[u]:""));
+  if(inf){const m=$("dl","meta");[["Primeira aparição",inf.prim],["Criadores",inf.criadores]].forEach(([k,v])=>m.append($("dt","",k),$("dd","",v)));view.append(m)}
+  if(l.length)painel(l.flatMap(x=>x.itens.map((it,i)=>({s:x,it,i,sh:l.length>1}))));
+  else view.append($("h2","","HQs"),$("p","lead","Ainda não há HQs cadastradas para este personagem. Em breve."));
+}
+const EMAIL="seuemail@exemplo.com"; /* troque pelo seu e-mail */
+let lidos={};try{lidos=JSON.parse(localStorage.getItem("hq-lidos")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("hq-lidos",JSON.stringify(lidos))}catch(e){}};
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const view=document.getElementById("view"),q=document.getElementById("q");
+
+function capa(it,s,th){
+  const nome=it?it[0]:s.nome,src=it?it[4]:(s.capa||s.itens[0][4]);
+  const d=$("div","capa"+(th?" th":""));
+  d.style.setProperty("--h",[...nome].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360);
+  d.append($("span","ini",nome.slice(0,2)));
+  if(src){const im=$("img");im.alt="Capa de "+nome;im.loading="lazy";im.onerror=()=>im.remove();im.src=src;d.append(im)}
+  return d;
+}
+function card(s){
+  const a=$("a","card sc");a.href="#"+s.id;
+  const t=$("div","ct");t.append($("b","",s.nome),$("span","",UNIV[s.univ]+" · "+s.itens.length+" HQs"));
+  a.append(capa(null,s),t);return a;
+}
+function list(arr,vazio){
+  if(!arr.length)return $("p","lead",vazio||"");
+  const ul=$("ul","grid capas");arr.forEach(x=>{const li=$("li");li.append(card(x));ul.append(li)});return ul;
+}
+function itens(ent,upd){
+  const ol=$("ol","ordem"),cbs=[];let last=null;
+  ent.forEach((e,k)=>{
+    const li=$("li"),lb=$("label"),cb=$("input");cb.type="checkbox";cb.dataset.k=e.s.id+":"+e.i;cb.checked=!!lidos[cb.dataset.k];
+    cb.onclick=ev=>{
+      const set=(c,v)=>{c.checked=v;v?lidos[c.dataset.k]=1:delete lidos[c.dataset.k]};
+      if(ev.shiftKey&&last!=null){for(let j=Math.min(last,k);j<=Math.max(last,k);j++)set(cbs[j],cb.checked)}else set(cb,cb.checked);
+      last=k;save();upd()};
+    cbs.push(cb);li.dataset.tipo=e.it[3]||"";
+    const th=capa(e.it,e.s,true);th.append($("span","n",k+1));
+    const t=$("span","t",e.it[0]+" ");t.append($("span","y","("+e.it[1]+(e.sh?" · "+e.s.nome:"")+")"));
+    lb.append(cb,th,t,$("p","d",e.it[2]));li.append(lb);ol.append(li);
+  });
+  return ol;
+}
+function painel(ent){
+  const fill=$("i"),bar=$("div","prog");bar.append(fill);const cnt=$("p","count");
+  const upd=()=>{const f=ent.filter(e=>lidos[e.s.id+":"+e.i]).length;fill.style.width=f/ent.length*100+"%";cnt.textContent=f+" de "+ent.length+" lidos ("+Math.round(f/ent.length*100)+"%)"};
+  const ol=itens(ent,upd),ct=$("div","ctl"),tp={serie:"Séries",mini:"Minisséries",unica:"Edição única"};
+  if(ent.some(e=>e.it[3]))["",...Object.keys(tp)].forEach(k=>{
+    const b=$("button","pill",k?tp[k]:"Todas");b.type="button";b.setAttribute("aria-pressed",!k);
+    b.onclick=()=>{ct.querySelectorAll(".pill[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));ol.querySelectorAll("li").forEach(li=>li.hidden=!!k&&li.dataset.tipo!==k)};
+    b.dataset.f=k||"todas";ct.append(b)});
+  const f=$("button","pill","Esconder lidas");f.type="button";f.setAttribute("aria-pressed",false);
+  f.onclick=()=>f.setAttribute("aria-pressed",ol.classList.toggle("dobra"));
+  const j=$("button","pill","Próxima não lida");j.type="button";
+  j.onclick=()=>{const c=[...ol.querySelectorAll("input")].find(x=>!x.checked&&!x.closest("li").hidden);if(c)c.closest("li").scrollIntoView({behavior:"smooth",block:"center"})};
+  ct.append(f,j);view.append(bar,cnt,ct,ol);upd();
+}
+function chars(){const m={};SAGAS.forEach(s=>s.chars.forEach(c=>{(m[c]=m[c]||[]).push(s)}));return m}
+
+function pInicio(){
+  const tot=SAGAS.reduce((a,x)=>a+x.itens.length,0);
+  view.append($("h1","","Por onde começar a ler HQs?"),$("p","lead","Ordens de leitura de Marvel, DC e mais, com a sua lista de lidos."));
+  const ch=$("div");[["marvel","Marvel"],["dc","DC"],["outros","Mangá e outros"],["personagens","Personagens"]].forEach(([id,t])=>{const a=$("a","tag",t);a.href="#"+id;ch.append(a)});view.append(ch);
+  const st=$("div","stats");[[SAGAS.length,"sagas"],[CH.marvel.length+CH.dc.length,"personagens"],[tot,"HQs na lista"],[Object.keys(lidos).length,"lidas por você"]].forEach(([v,l])=>{const d=$("div","stat");d.append($("b","",v),$("span","",l));st.append(d)});view.append(st);
+  const cont=SAGAS.find(x=>{const f=x.itens.filter((_,i)=>lidos[x.id+":"+i]).length;return f>0&&f<x.itens.length});
+  if(cont){const r=$("div","rail");r.append(card(cont));view.append($("h2","","Continue de onde parou"),r)}
+  const r=$("div","rail");SAGAS.filter(x=>x.top).forEach(x=>r.append(card(x)));view.append($("h2","","Em destaque"),r);
+  view.append($("h2","","Novas na lista"),list(SAGAS.slice(-4).reverse(),""),$("h2","","Perguntas rápidas"));
+  [["Preciso ler tudo?","Não. Leia só o que te interessa e pule o resto."],["Como marco o que li?","Toque na HQ. No computador, toque em uma, segure Shift e toque em outra para marcar todas no meio."],["Perco meu progresso?","Ele fica salvo só neste navegador. Se você limpar os dados do navegador, ele some."]].forEach(([a,b])=>{const d=$("details");d.append($("summary","",a),$("p","",b));view.append(d)});
+}
+function pUniv(u){
+  view.append($("h1","",UNIV[u]),list(SAGAS.filter(x=>x.univ===u),"Ainda não há sagas aqui. Volte em breve."));
+  if(CH[u]){const box=$("div");view.append($("h2","","Personagens"),$("p","lead","Os destacados já têm HQs na lista."),box);tags(u,box)}
+}
+function pPersonagens(){
+  view.append($("h1","","Personagens"),$("p","lead","Toque em um nome para ver as HQs dele. Os destacados já têm HQs na lista."));
+  ["marvel","dc"].forEach(u=>{const box=$("div");view.append($("h2","",UNIV[u]+" ("+CH[u].length+")"),box);tags(u,box)});
+}
+function pContato(){
+  view.append($("h1","","Contato"),$("p","lead","Quer sugerir uma saga ou avisar de um erro na ordem? Me escreva."));
+  const a=$("a","card");a.href="mailto:"+EMAIL;a.append($("b","","Enviar e-mail"),$("span","",EMAIL));view.append(a);
+}
+function pSaga(s){
+  const back=$("a","back","← Voltar");back.href="#"+s.univ;
+  view.append(back,$("h1","",s.nome),$("p","lead",UNIV[s.univ]));
+  painel(s.itens.map((it,i)=>({s,it,i})));
+  const pb=$("div");s.chars.forEach(n=>pb.append(link(n)));view.append($("h2","","Personagens"),pb);
+  const rel=SAGAS.filter(x=>x!==s&&x.chars.some(c=>s.chars.includes(c)));
+  if(rel.length)view.append($("h2","","HQs conectadas"),list(rel));
+}
+function pBusca(t){
+  const n=norm(t),cs=[];
+  ["marvel","dc"].forEach(u=>CH[u].forEach(c=>{if(norm(c).includes(n))cs.push(c)}));
+  const ach=SAGAS.filter(x=>norm(x.nome).includes(n)||x.chars.some(c=>norm(c).includes(n))||x.itens.some(i=>norm(i[0]).includes(n)));
+  view.append($("h1","","Resultados"));
+  if(ach.length)view.append(list(ach));
+  if(cs.length){const box=$("div");view.append($("h2","","Personagens"),box);cs.slice(0,12).forEach(c=>box.append(link(c)))}
+  if(!ach.length&&!cs.length)view.append($("p","lead","Nada encontrado. Tente outro nome."));
+}
+function route(){
+  const h=location.hash.slice(1)||"inicio";
+  document.body.classList.remove("open");document.getElementById("menuBtn").setAttribute("aria-expanded","false");
+  q.value="";view.textContent="";
+  const s=SAGAS.find(x=>x.id===h),c=h.startsWith("p-")?todos().find(n=>slug(n)===h.slice(2)):null;
+  document.querySelectorAll("#drawer a").forEach(a=>{a.removeAttribute("aria-current");if(a.dataset.p===(s?s.univ:c?"personagens":h))a.setAttribute("aria-current","page")});
+  if(s)pSaga(s);else if(c)pChar(c);else if(UNIV[h])pUniv(h);else if(h==="personagens")pPersonagens();else if(h==="contato")pContato();else pInicio();
+  window.scrollTo(0,0);
+}
+q.addEventListener("input",()=>{const t=q.value.trim();view.textContent="";if(t)pBusca(t);else route()});
+const setMenu=o=>{document.body.classList.toggle("open",o);document.getElementById("menuBtn").setAttribute("aria-expanded",o)};
+document.getElementById("menuBtn").onclick=()=>setMenu(true);
+document.getElementById("closeBtn").onclick=()=>setMenu(false);
+document.getElementById("overlay").onclick=()=>setMenu(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false)});
+addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
